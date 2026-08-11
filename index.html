@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dado 3D Interactivo</title>
+  <meta
+    name="description"
+    content="Lanza hasta tres dados 3D renderizados con Three.js: elige color, ajusta el tamano y obten un resultado aleatorio."
+  />
+  <link rel="stylesheet" href="./src/css/styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body class="page">
+  <button
+    type="button"
+    class="sidebar-toggle"
+    id="sidebarToggle"
+    aria-controls="sidebar"
+    aria-expanded="false"
+  >
+    <span aria-hidden="true">&#9776;</span>
+    <span class="visually-hidden">Abrir el panel de opciones</span>
+  </button>
+
+  <!-- Cierra el panel al tocar fuera. Decorativo: por teclado se cierra con Escape. -->
+  <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Opciones del dado">
+    <h2 class="sidebar__title">Opciones</h2>
+
+    <section class="sidebar__section">
+      <h3 class="sidebar__subtitle" id="colorLabel">Color del dado</h3>
+      <div class="color-picker" id="colorPicker" role="group" aria-labelledby="colorLabel">
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #ffffff"
+          data-color="#ffffff"
+          data-dot="#000000"
+          aria-pressed="true"
+        >
+          <span class="visually-hidden">Blanco</span>
+        </button>
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #ffeb3b"
+          data-color="#ffeb3b"
+          data-dot="#ff6f00"
+          aria-pressed="false"
+        >
+          <span class="visually-hidden">Amarillo</span>
+        </button>
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #ff1744"
+          data-color="#ff1744"
+          data-dot="#c41c3b"
+          aria-pressed="false"
+        >
+          <span class="visually-hidden">Rojo</span>
+        </button>
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #2196f3"
+          data-color="#2196f3"
+          data-dot="#0d47a1"
+          aria-pressed="false"
+        >
+          <span class="visually-hidden">Azul</span>
+        </button>
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #00e676"
+          data-color="#00e676"
+          data-dot="#00695c"
+          aria-pressed="false"
+        >
+          <span class="visually-hidden">Verde</span>
+        </button>
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #d500f9"
+          data-color="#d500f9"
+          data-dot="#4a148c"
+          aria-pressed="false"
+        >
+          <span class="visually-hidden">Magenta</span>
+        </button>
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #ff6f00"
+          data-color="#ff6f00"
+          data-dot="#e65100"
+          aria-pressed="false"
+        >
+          <span class="visually-hidden">Naranja</span>
+        </button>
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #7b1fa2"
+          data-color="#7b1fa2"
+          data-dot="#f3e5f5"
+          aria-pressed="false"
+        >
+          <span class="visually-hidden">Morado</span>
+        </button>
+        <button
+          type="button"
+          class="color-picker__option"
+          style="--color-picker-swatch: #1565c0"
+          data-color="#1565c0"
+          data-dot="#bbdefb"
+          aria-pressed="false"
+        >
+          <span class="visually-hidden">Azul marino</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="sidebar__section">
+      <h3 class="sidebar__subtitle">
+        <label for="sizeSlider">Tamano del dado</label>
+      </h3>
+      <div class="size-control">
+        <output class="size-control__value" id="sizeOutput" for="sizeSlider">100%</output>
+        <input
+          class="size-control__slider"
+          type="range"
+          id="sizeSlider"
+          min="50"
+          max="150"
+          value="100"
+          step="10"
+        />
+      </div>
+    </section>
+
+    <section class="sidebar__section">
+      <h3 class="visually-hidden">Numero de dados</h3>
+      <button type="button" class="add-dice" id="addDiceBtn">Anadir dado</button>
+      <p class="dice-counter">
+        Dados en juego: <strong class="dice-counter__value" id="diceCount">1</strong> / 3
+      </p>
+      <p class="dice-counter__limit" id="maxDiceMessage" hidden>Maximo de 3 dados alcanzado</p>
+    </section>
+  </aside>
+
+  <main class="main">
+    <header class="main__header">
+      <h1 class="main__title">Dado 3D Interactivo</h1>
+    </header>
+
+    <section class="dice-stage" id="diceStage" aria-label="Visor 3D del dado">
+      <canvas class="dice-stage__canvas" id="diceCanvas"></canvas>
+      <p class="dice-stage__error" id="stageError" role="alert" hidden></p>
+    </section>
+
+    <section class="controls" aria-label="Controles de lanzamiento">
+      <div class="controls__actions">
+        <button type="button" class="controls__button controls__button--roll" id="rollBtn">
+          Lanzar dado
+        </button>
+        <button type="button" class="controls__button controls__button--reset" id="resetBtn">
+          Reiniciar
+        </button>
+      </div>
+      <div class="result" id="result" role="status" aria-live="polite"></div>
+    </section>
+
+    <footer class="main__footer">
+      <p>El dado gira sin parar. Pulsa «Lanzar dado» para obtener un numero del 1 al 6.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="./src/js/main.js"></script>
+</body>
+</html>

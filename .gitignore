@@ -1,0 +1,27 @@
+# Dependencies (nunca se instalan en este proyecto, pero por si acaso)
+node_modules/
+package-lock.json
+
+# Build output
+dist/
+
+# Development
+.DS_Store
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Scratchpad y archivos temporales
+.env*
+*.log
+
+# Archivos de sistema
+Thumbs.db
+
+# git local
+.git/refs/stash

@@ -1,0 +1,575 @@
+/**
+ * Estilos del Dado 3D bajo metodologia BEM.
+ *
+ * El dado ya no se dibuja con CSS: lo renderiza Three.js sobre un canvas, asi
+ * que aqui solo queda el marco de la aplicacion (panel, controles, resultado).
+ */
+
+:root {
+  --color-bg-start: #1e3a8a;
+  --color-bg-mid: #3b82f6;
+  --color-bg-end: #1e40af;
+  --color-surface: rgba(15, 23, 42, 0.95);
+  --color-surface-soft: rgba(255, 255, 255, 0.1);
+  --color-border-soft: rgba(255, 255, 255, 0.2);
+  --color-text: #ffffff;
+  --color-accent: #60a5fa;
+  --color-accent-soft: #93c5fd;
+  --color-success: #10b981;
+  --color-success-dark: #059669;
+  --color-danger: #f87171;
+  --color-pink: #ec4899;
+  --color-rose: #f43f5e;
+  --color-indigo: #6366f1;
+  --color-indigo-light: #818cf8;
+
+  --sidebar-width: 280px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 20px;
+  --space-lg: 30px;
+
+  --shadow-sm: 0 4px 10px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 5px 15px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.4);
+
+  --transition: 0.3s ease;
+  --font-base: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* Contenido solo para lectores de pantalla. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Foco visible y homogeneo en todos los controles. */
+:where(button, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+}
+
+/* Bloque: page --------------------------------------------------------- */
+
+.page {
+  display: flex;
+  /* Altura definida (no min-height): asi el reparto flex nunca supera la
+     ventana y el pie no queda fuera de pantalla. */
+  height: 100vh;
+  height: 100dvh;
+  background: linear-gradient(
+    135deg,
+    var(--color-bg-start) 0%,
+    var(--color-bg-mid) 50%,
+    var(--color-bg-end) 100%
+  );
+  color: var(--color-text);
+  font-family: var(--font-base);
+  overflow: hidden;
+}
+
+/* Bloque: sidebar ------------------------------------------------------ */
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  padding: var(--space-lg) var(--space-md);
+  overflow-y: auto;
+  background: var(--color-surface);
+  backdrop-filter: blur(10px);
+  border-right: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 5px 0 20px rgba(0, 0, 0, 0.3);
+  transition: transform var(--transition);
+}
+
+.sidebar__title {
+  margin: 0 0 var(--space-lg);
+  color: var(--color-accent);
+  font-size: 20px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.sidebar__section {
+  margin-bottom: var(--space-lg);
+}
+
+.sidebar__subtitle {
+  margin: 0 0 15px;
+  color: var(--color-accent-soft);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.sidebar__subtitle label {
+  cursor: pointer;
+}
+
+/* Bloque: sidebar-toggle ----------------------------------------------- */
+
+.sidebar-toggle {
+  position: fixed;
+  top: var(--space-md);
+  left: var(--space-md);
+  z-index: 1001;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  color: var(--color-text);
+  font-size: 24px;
+  background: linear-gradient(135deg, var(--color-bg-mid) 0%, var(--color-bg-end) 100%);
+  border: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.sidebar-toggle:hover {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Bloque: sidebar-overlay ---------------------------------------------- */
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 998;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+
+.sidebar-overlay--visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Bloque: color-picker ------------------------------------------------- */
+
+.color-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.color-picker__option {
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--color-picker-swatch, #ffffff);
+  border: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition),
+    border-color var(--transition);
+}
+
+.color-picker__option:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+}
+
+.color-picker__option[aria-pressed='true'] {
+  border-color: var(--color-text);
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.5), var(--shadow-sm);
+}
+
+.color-picker__option:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Bloque: size-control ------------------------------------------------- */
+
+.size-control {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.size-control__value {
+  color: var(--color-success);
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.size-control__slider {
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(to right, var(--color-bg-mid), var(--color-success));
+  border-radius: 3px;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.size-control__slider::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--color-text);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: transform 0.2s ease;
+}
+
+.size-control__slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.size-control__slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--color-text);
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.size-control__slider::-moz-range-thumb:hover {
+  transform: scale(1.2);
+}
+
+.size-control__slider:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Bloque: add-dice ----------------------------------------------------- */
+
+.add-dice {
+  width: 100%;
+  padding: var(--space-sm);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: bold;
+  font-family: inherit;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-rose) 100%);
+  border: none;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 5px 15px rgba(244, 63, 94, 0.3);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.add-dice:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.5);
+}
+
+.add-dice:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.add-dice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Bloque: dice-counter ------------------------------------------------- */
+
+.dice-counter {
+  margin: 10px 0 0;
+  padding: var(--space-sm);
+  font-size: 14px;
+  text-align: center;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+}
+
+.dice-counter__value {
+  color: var(--color-success);
+  font-size: 18px;
+}
+
+.dice-counter__limit {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-danger);
+  font-size: 12px;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* Bloque: main --------------------------------------------------------- */
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  /* Sin min-height: 0 un hijo flex no puede encogerse por debajo de su
+     contenido y el pie se saldria de la ventana. */
+  min-height: 0;
+  padding: var(--space-md);
+  overflow: hidden;
+}
+
+.main__header {
+  flex-shrink: 0;
+}
+
+.main__title {
+  margin: 0 0 var(--space-xs);
+  font-size: clamp(20px, 4vw, 32px);
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.main__footer {
+  flex-shrink: 0;
+  max-width: 500px;
+  padding: var(--space-sm) 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  opacity: 0.9;
+}
+
+.main__footer p {
+  margin: 0;
+}
+
+/* Bloque: dice-stage --------------------------------------------------- */
+
+.dice-stage {
+  position: relative;
+  /* flex-basis 0: el visor ocupa el hueco que sobra, ni mas ni menos. */
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Fuera del flujo a proposito: el renderer escribe el tamano del canvas a
+   partir de su propio clientHeight, y en flujo normal eso realimentaba el
+   layout haciendo crecer el visor hasta empujar el pie fuera de la ventana. */
+.dice-stage__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.dice-stage__error {
+  max-width: 32ch;
+  margin: 0;
+  padding: var(--space-md);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+}
+
+/* Bloque: controls ----------------------------------------------------- */
+
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-items: center;
+  width: 100%;
+}
+
+.controls__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: center;
+}
+
+.controls__button {
+  padding: var(--space-sm) var(--space-lg);
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: bold;
+  font-family: inherit;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.controls__button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.controls__button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.controls__button--roll {
+  background: linear-gradient(135deg, var(--color-success-dark) 0%, var(--color-success) 100%);
+}
+
+.controls__button--roll:hover:not(:disabled) {
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+}
+
+.controls__button--reset {
+  padding: var(--space-xs) var(--space-md);
+  font-size: 14px;
+  background: linear-gradient(135deg, var(--color-indigo) 0%, var(--color-indigo-light) 100%);
+}
+
+.controls__button--reset:hover:not(:disabled) {
+  box-shadow: 0 8px 20px rgba(129, 140, 248, 0.4);
+}
+
+/* Bloque: result ------------------------------------------------------- */
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 420px;
+  /* Altura fija: evita que la interfaz salte al aparecer el resultado. */
+  min-height: 92px;
+  padding: var(--space-sm);
+  text-align: center;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(10px);
+}
+
+.result__label {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.result__number {
+  margin: 0;
+  color: var(--color-success);
+  font-size: 48px;
+  font-weight: bold;
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(16, 185, 129, 0.6);
+}
+
+.result__detail {
+  margin: 0;
+  font-size: 15px;
+  opacity: 0.85;
+}
+
+/* Adaptativo ----------------------------------------------------------- */
+
+/* Por debajo de 900px el panel pasa a ser un cajon superpuesto. */
+@media (max-width: 899px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 999;
+    height: 100vh;
+    height: 100dvh;
+    transform: translateX(-100%);
+  }
+
+  .sidebar--open {
+    transform: translateX(0);
+  }
+
+  .sidebar__title {
+    margin-top: 50px;
+  }
+
+  .sidebar-toggle {
+    display: flex;
+  }
+
+  .main {
+    padding-top: 80px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --sidebar-width: min(280px, 85vw);
+  }
+
+  .result__number {
+    font-size: 36px;
+  }
+
+  .controls__button {
+    padding: 10px var(--space-md);
+    font-size: 14px;
+  }
+}
+
+/* Ventanas muy bajas: el texto de ayuda es lo primero que sobra. */
+@media (max-height: 560px) {
+  .main__footer {
+    display: none;
+  }
+
+  .main__title {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

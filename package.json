@@ -1,0 +1,13 @@
+{
+  "name": "dado-3d-interactivo",
+  "version": "1.0.0",
+  "description": "Dado 3D interactivo renderizado con Three.js: color, tamano y hasta tres dados con lanzamiento animado.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev-server.mjs",
+    "test": "node --test \"src/**/*.test.js\"",
+    "lint": "node tools/lint.mjs",
+    "build": "node tools/build.mjs"
+  }
+}
