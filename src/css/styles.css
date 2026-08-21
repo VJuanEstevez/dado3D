@@ -68,6 +68,57 @@ body {
   outline-offset: 3px;
 }
 
+/* Bloque: splash --------------------------------------------------------
+   Se retira desde main.js (clase splash--hidden) cuando la escena 3D termina
+   de arrancar, con una duracion minima para que no parpadee en cargas rapidas. */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  background: radial-gradient(circle at 50% 40%, var(--color-bg-mid) 0%, var(--color-bg-start) 55%, #0f172a 100%);
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.splash__logo {
+  width: min(35vw, 140px);
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  animation: splash-pulse 1.6s ease-in-out infinite;
+}
+
+.splash__wordmark {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(18px, 5vw, 26px);
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.splash--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes splash-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
 /* Bloque: page --------------------------------------------------------- */
 
 .page {
@@ -90,6 +141,8 @@ body {
 /* Bloque: sidebar ------------------------------------------------------ */
 
 .sidebar {
+  display: flex;
+  flex-direction: column;
   width: var(--sidebar-width);
   flex-shrink: 0;
   padding: var(--space-lg) var(--space-md);
@@ -125,6 +178,18 @@ body {
 
 .sidebar__subtitle label {
   cursor: pointer;
+}
+
+.sidebar__credit {
+  /* Empuja el credito al fondo del panel aunque el contenido sea corto;
+     si el contenido crece y ya no cabe, el scroll del propio sidebar lo baja. */
+  margin: auto 0 0;
+  padding-top: var(--space-md);
+  color: var(--color-accent-soft);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-align: center;
+  opacity: 0.7;
 }
 
 /* Bloque: sidebar-toggle ----------------------------------------------- */
@@ -269,10 +334,16 @@ body {
   cursor: not-allowed;
 }
 
-/* Bloque: add-dice ----------------------------------------------------- */
+/* Bloque: dice-controls ------------------------------------------------ */
 
-.add-dice {
-  width: 100%;
+.dice-controls {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.dice-controls button {
+  flex: 1;
   padding: var(--space-sm);
   color: var(--color-text);
   font-size: 13px;
@@ -280,26 +351,46 @@ body {
   font-family: inherit;
   letter-spacing: 0.5px;
   text-transform: uppercase;
-  background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-rose) 100%);
   border: none;
   border-radius: var(--radius-sm);
-  box-shadow: 0 5px 15px rgba(244, 63, 94, 0.3);
   cursor: pointer;
   transition: transform var(--transition), box-shadow var(--transition);
 }
 
-.add-dice:hover:not(:disabled) {
+.dice-controls button:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.5);
 }
 
-.add-dice:active:not(:disabled) {
+.dice-controls button:active:not(:disabled) {
   transform: translateY(0);
 }
 
-.add-dice:disabled {
+.dice-controls button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.add-dice,
+.remove-dice {
+  width: auto;
+}
+
+.add-dice {
+  background: linear-gradient(135deg, var(--color-pink) 0%, var(--color-rose) 100%);
+  box-shadow: 0 5px 15px rgba(244, 63, 94, 0.3);
+}
+
+.add-dice:hover:not(:disabled) {
+  box-shadow: 0 8px 20px rgba(244, 63, 94, 0.5);
+}
+
+.remove-dice {
+  background: linear-gradient(135deg, var(--color-indigo) 0%, var(--color-indigo-light) 100%);
+  box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+.remove-dice:hover:not(:disabled) {
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.5);
 }
 
 /* Bloque: dice-counter ------------------------------------------------- */

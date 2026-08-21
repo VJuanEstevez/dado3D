@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node /private/tmp/claude-501/-Users-juan-Desktop-CV-V1-copias-5-DADO3d/dea47101-29da-4f8c-a145-f289f6d634c6/scratchpad/render-icon.mjs /Users/juan/Desktop/CV/V1_copias/5_DADO3d/src/img/icon.svg /private/tmp/claude-501/-Users-juan-Desktop-CV-V1-copias-5-DADO3d/dea47101-29da-4f8c-a145-f289f6d634c6/scratchpad 192 512 180 48)",
+      "Bash(node /private/tmp/claude-501/-Users-juan-Desktop-CV-V1-copias-5-DADO3d/dea47101-29da-4f8c-a145-f289f6d634c6/scratchpad/verify-improvements.mjs http://localhost:5173/ /private/tmp/claude-501/-Users-juan-Desktop-CV-V1-copias-5-DADO3d/dea47101-29da-4f8c-a145-f289f6d634c6/scratchpad/improvements.png)"
+    ]
+  }
+}

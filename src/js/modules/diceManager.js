@@ -117,6 +117,20 @@ export function createDiceManager({ scene3d, colors, prefersReducedMotion = () =
     },
 
     /**
+     * Elimina el ultimo dado si hay mas de uno.
+     *
+     * @returns {boolean} true si se ha eliminado.
+     */
+    remove() {
+      if (dice.length <= 1) return false;
+      const die = dice.pop();
+      scene3d.diceGroup.remove(die.mesh);
+      disposeDiceMesh(die.mesh);
+      layout();
+      return true;
+    },
+
+    /**
      * @param {{color: string, dotColor: string}} colors colores ya validados.
      */
     setColors(colors) {

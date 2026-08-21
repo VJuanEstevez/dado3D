@@ -12,6 +12,8 @@ await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 
 await cp(join(ROOT, 'index.html'), join(DIST, 'index.html'));
+await cp(join(ROOT, 'manifest.webmanifest'), join(DIST, 'manifest.webmanifest'));
+await cp(join(ROOT, 'sw.js'), join(DIST, 'sw.js'));
 await cp(join(ROOT, 'src'), join(DIST, 'src'), {
   recursive: true,
   filter: (source) => !source.endsWith('.test.js'),

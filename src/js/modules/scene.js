@@ -34,10 +34,6 @@ export function createScene(canvas) {
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  // PCFSoftShadowMap esta deprecado desde r18x y el propio Three.js lo degrada a
-  // PCFShadowMap avisando por consola: se pide directamente el tipo vigente.
-  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
   const scene = new THREE.Scene();
@@ -53,14 +49,6 @@ export function createScene(canvas) {
 
   const directionalLight = new THREE.DirectionalLight(0xffffff, 2.6);
   directionalLight.position.set(4, 7, 6);
-  directionalLight.castShadow = true;
-  directionalLight.shadow.mapSize.set(1024, 1024);
-  directionalLight.shadow.camera.near = 1;
-  directionalLight.shadow.camera.far = 30;
-  directionalLight.shadow.radius = 3;
-  // El frustum por defecto (+-5) recorta la sombra con tres dados al 150 %.
-  Object.assign(directionalLight.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 });
-  directionalLight.shadow.camera.updateProjectionMatrix();
   scene.add(directionalLight);
 
   // Luz de relleno fria por detras para despegar el dado del fondo.
@@ -70,18 +58,6 @@ export function createScene(canvas) {
 
   const diceGroup = new THREE.Group();
   scene.add(diceGroup);
-
-  // Suelo invisible que solo recoge la sombra proyectada. Su altura la fija
-  // diceManager segun el tamano del dado: si queda lejos, la sombra se despega
-  // del dado y se lee como una mancha suelta en vez de como apoyo.
-  const shadowCatcher = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 40),
-    new THREE.ShadowMaterial({ opacity: 0.28 })
-  );
-  shadowCatcher.rotation.x = -Math.PI / 2;
-  shadowCatcher.position.y = -1;
-  shadowCatcher.receiveShadow = true;
-  scene.add(shadowCatcher);
 
   const pointer = { x: 0, y: 0 };
   const updaters = new Set();
@@ -143,10 +119,8 @@ export function createScene(canvas) {
       applyFraming();
     },
 
-    /** Coloca el suelo que recoge la sombra a la altura de la base del dado. */
-    setGroundLevel(y) {
-      shadowCatcher.position.y = y;
-    },
+    /** Sin sombras: setGroundLevel ahora es un no-op. */
+    setGroundLevel() {},
 
     /** Coordenadas del puntero normalizadas de -1 a 1. */
     setPointer(x, y) {
@@ -168,8 +142,6 @@ export function createScene(canvas) {
       this.stop();
       resizeObserver.disconnect();
       updaters.clear();
-      shadowCatcher.geometry.dispose();
-      shadowCatcher.material.dispose();
       renderer.dispose();
     },
   };

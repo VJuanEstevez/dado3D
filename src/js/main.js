@@ -8,6 +8,7 @@ import { createSidebar } from './modules/sidebar.js';
 import { clampDiceSize, parseColorPair, DICE_COUNT, DICE_SIZE } from './modules/validation.js';
 
 const elements = {
+  splash: document.getElementById('splash'),
   canvas: document.getElementById('diceCanvas'),
   stage: document.getElementById('diceStage'),
   stageError: document.getElementById('stageError'),
@@ -18,6 +19,7 @@ const elements = {
   sizeSlider: document.getElementById('sizeSlider'),
   sizeOutput: document.getElementById('sizeOutput'),
   addDiceBtn: document.getElementById('addDiceBtn'),
+  removeDiceBtn: document.getElementById('removeDiceBtn'),
   diceCount: document.getElementById('diceCount'),
   maxDiceMessage: document.getElementById('maxDiceMessage'),
   sidebar: document.getElementById('sidebar'),
@@ -27,6 +29,15 @@ const elements = {
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const prefersReducedMotion = () => reducedMotion.matches;
+
+const SPLASH_MIN_MS = 700;
+const splashStart = performance.now();
+
+/** Retira el splash dejandolo un minimo visible, para que no parpadee en cargas rapidas. */
+function dismissSplash() {
+  const remaining = Math.max(0, SPLASH_MIN_MS - (performance.now() - splashStart));
+  setTimeout(() => elements.splash?.classList.add('splash--hidden'), remaining);
+}
 
 /** Muestra el aviso de WebGL no disponible en lugar de dejar un canvas negro. */
 function showStageError(message) {
@@ -77,7 +88,9 @@ function renderResult(values) {
 function updateDiceCounter(manager) {
   elements.diceCount.textContent = String(manager.count);
   const atMax = manager.count >= DICE_COUNT.max;
+  const atMin = manager.count <= 1;
   elements.addDiceBtn.disabled = atMax;
+  elements.removeDiceBtn.disabled = atMin;
   elements.maxDiceMessage.hidden = !atMax;
 }
 
@@ -90,6 +103,7 @@ function start() {
       showStageError(
         'Tu navegador no puede mostrar graficos 3D (WebGL). Activalo o prueba con otro navegador para ver el dado.'
       );
+      dismissSplash();
       return;
     }
     throw error;
@@ -110,6 +124,7 @@ function start() {
   manager.add();
   updateDiceCounter(manager);
   scene3d.start();
+  dismissSplash();
 
   elements.rollBtn.addEventListener('click', async () => {
     if (manager.isRolling) return;
@@ -133,6 +148,12 @@ function start() {
     updateDiceCounter(manager);
     renderResult([]);
     manager.reset();
+  });
+
+  elements.removeDiceBtn.addEventListener('click', () => {
+    if (!manager.remove()) return;
+    updateDiceCounter(manager);
+    renderResult([]);
   });
 
   // Paleta de colores: delegacion de eventos + validacion antes de renderizar.
@@ -177,3 +198,12 @@ function start() {
 }
 
 start();
+
+// PWA: el service worker solo se registra en contextos seguros (https o localhost).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Sin service worker la app funciona igual, solo pierde el modo offline.
+    });
+  });
+}

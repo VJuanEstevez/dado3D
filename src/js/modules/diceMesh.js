@@ -13,6 +13,28 @@ const TEXTURE_SIZE = 256;
 const PIP_RADIUS = TEXTURE_SIZE * 0.072;
 
 /**
+ * Calcula la luminancia de un color hex (para determinar contraste automaticamente).
+ * Usa la formula ITU-R BT.709 (la misma que los navegadores).
+ */
+function getLuminance(hexColor) {
+  const hex = hexColor.replace('#', '');
+  const r = parseInt(hex.substring(0, 2), 16) / 255;
+  const g = parseInt(hex.substring(2, 4), 16) / 255;
+  const b = parseInt(hex.substring(4, 6), 16) / 255;
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  return lum;
+}
+
+/**
+ * Elige un color de puntos que contraste bien con el fondo.
+ * Si el fondo es claro, puntos negros; si es oscuro, puntos blancos.
+ */
+function getContrastingDotColor(backgroundColor) {
+  const lum = getLuminance(backgroundColor);
+  return lum > 0.5 ? '#1a1a1a' : '#ffffff';
+}
+
+/**
  * Posicion de los puntos de cada cara en una rejilla de 3x3 ([columna, fila]).
  */
 const PIP_LAYOUTS = Object.freeze({
@@ -77,14 +99,18 @@ function createFaceTexture(value, { color, dotColor }) {
 /**
  * Crea los seis materiales del dado, en el orden de caras de BoxGeometry.
  *
- * @param {{color: string, dotColor: string}} colors
+ * @param {{color: string, dotColor?: string}} colors
  * @returns {THREE.MeshStandardMaterial[]}
  */
 function createFaceMaterials(colors) {
+  // Si no se proporciona dotColor, calcular automaticamente para mejor contraste.
+  const dotColor = colors.dotColor || getContrastingDotColor(colors.color);
+  const normalizedColors = { ...colors, dotColor };
+
   return FACE_VALUES.map(
     (value) =>
       new THREE.MeshStandardMaterial({
-        map: createFaceTexture(value, colors),
+        map: createFaceTexture(value, normalizedColors),
         roughness: 0.38,
         metalness: 0.04,
       })
@@ -100,8 +126,6 @@ function createFaceMaterials(colors) {
 export function createDiceMesh(colors) {
   const geometry = new THREE.BoxGeometry(1, 1, 1);
   const mesh = new THREE.Mesh(geometry, createFaceMaterials(colors));
-  mesh.castShadow = true;
-  mesh.receiveShadow = false;
   return mesh;
 }
 
@@ -109,13 +133,16 @@ export function createDiceMesh(colors) {
  * Repinta las caras con colores nuevos, liberando las texturas anteriores.
  *
  * @param {THREE.Mesh} mesh
- * @param {{color: string, dotColor: string}} colors colores ya validados.
+ * @param {{color: string, dotColor?: string}} colors colores ya validados.
  */
 export function updateDiceColors(mesh, colors) {
+  const dotColor = colors.dotColor || getContrastingDotColor(colors.color);
+  const normalizedColors = { ...colors, dotColor };
+
   mesh.material.forEach((material, index) => {
     // Sin dispose() de la textura vieja la GPU se va llenando a cada cambio.
     material.map?.dispose();
-    material.map = createFaceTexture(FACE_VALUES[index], colors);
+    material.map = createFaceTexture(FACE_VALUES[index], normalizedColors);
     material.needsUpdate = true;
   });
 }

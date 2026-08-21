@@ -10,6 +10,16 @@
   />
   <link rel="stylesheet" href="./src/css/styles.css" />
 
+  <!-- PWA: instalable en movil y escritorio (manifest + service worker registrado en main.js) -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <link rel="icon" href="./src/img/favicon.png" sizes="48x48" type="image/png" />
+  <link rel="icon" href="./src/img/192x192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./src/img/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dado 3D" />
+
   <script type="importmap">
     {
       "imports": {
@@ -19,6 +29,19 @@
   </script>
 </head>
 <body class="page">
+  <!-- Splash screen: se retira desde main.js cuando la escena termina de arrancar. -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <img
+      src="./src/img/512x512.png"
+      alt=""
+      width="140"
+      height="140"
+      class="splash__logo"
+      decoding="async"
+    />
+    <p class="splash__wordmark">Dado 3D Interactivo</p>
+  </div>
+
   <button
     type="button"
     class="sidebar-toggle"
@@ -152,12 +175,17 @@
 
     <section class="sidebar__section">
       <h3 class="visually-hidden">Numero de dados</h3>
-      <button type="button" class="add-dice" id="addDiceBtn">Anadir dado</button>
+      <div class="dice-controls">
+        <button type="button" class="add-dice" id="addDiceBtn">Anadir dado</button>
+        <button type="button" class="remove-dice" id="removeDiceBtn">Eliminar dado</button>
+      </div>
       <p class="dice-counter">
         Dados en juego: <strong class="dice-counter__value" id="diceCount">1</strong> / 3
       </p>
       <p class="dice-counter__limit" id="maxDiceMessage" hidden>Maximo de 3 dados alcanzado</p>
     </section>
+
+    <p class="sidebar__credit">Creado por VJE | 2026</p>
   </aside>
 
   <main class="main">
